@@ -1,6 +1,6 @@
 # Overview
 
-![chuvnk_overview](https://miro.medium.com/v2/resize:fit:720/format:webp/1*OYL7apslvHVec9RVxHGHeA.jpeg)
+![chunk_overview](https://miro.medium.com/v2/resize:fit:720/format:webp/1*OYL7apslvHVec9RVxHGHeA.jpeg)
 
 Chunking is the process of splitting large documents into smaller pieces, or *chunks*, before storing them in a vector database for retrieval by an LLM during question answering or generation tasks.
 
@@ -13,7 +13,9 @@ If chunks are too small, it lose context and retrieval becomes incomplete. If ch
 
 # Key Chunking strategies
 
-## Fixed-size chunking
+## Length Based 
+
+### Fixed-size chunking
 Split text into uniformly sized chunks based on tokens, words, or characters. Simple and efficient, but may break sentences mid-way, losing important meaning, or mix unrelated points together.​
 This is mainly used when data is unstructured and we want a quick baseline.
 
@@ -35,9 +37,10 @@ docs = text_splitter.split_documents(raw_documents)
 * words -> "_"  
 * paragraph -> "\n\n"
 
-## Sliding windows/Overlapping chunks
-Also called **Fixed-Size Chunking with overlapping**. Slightly overlap each chunk with the previous one to preserve context, especially near chunk boundaries. This helps maintain coherence but increases index size and retrieval redundancy.​
-This is minimum standard for production.
+### Sliding windows/Overlapping chunks
+Also called **Fixed-Size Chunking with overlapping**. Slightly overlap each chunk with the previous one to preserve context, especially near chunk boundaries.​ This is minimum standard for production.
+
+For example, consider a long document discussing various aspects of a complex topic. If chunks are created without overlap, the model might lose key contextual information between adjacent segments, reducing its ability to understand the complete context. This is where overlapping becomes useful.
 
 ```bash
 from langchain.text_splitter import CharacterTextSplitter
@@ -51,9 +54,30 @@ from langchain.text_splitter import CharacterTextSplitter
 docs = text_splitter.split_documents(raw_documents)
 ```
 
-## Recursive/hierarchical chunking
-Break down texts at logical structure points (like headings, paragraphs, or sentences). If large, split further at finer boundaries to respect natural divisions and semantic topics.​
-Each chunk includes metadata of its headers, which helps in better retrieval. It does not consider chunk size and does not recursively split large sections. Best used when working with well-structured docs like README files, blogs, or documentation.
+### Token-based chunking
+Token-based splitting in RAG is the practice of breaking documents into **chunks by token count** *instead of by characters, words, pages, or paragraphs.*
+
+A token is the unit a language model actually processes. It may be a word, part of a word, punctuation, or whitespace depending on the tokenizer.
+
+```bash
+# A typical setup might be:
+
+token_splitter = CharacterTextSplitter.from_tiktoken_encoder(
+    encoding_name="cl100k_base",
+    chunk_size=500,
+    chunk_overlap=50
+)
+```
+That means the document is split into chunks of about 500 tokens, and each chunk shares 50 tokens with the previous chunk so context is not lost at chunk boundaries.
+
+
+## Document Structure Based
+
+### Recursive/hierarchical chunking
+This is the most **recommended strategy** in langchain.
+Break down texts at logical structure points (like headings, paragraphs, or sentences). If large, split further at finer boundaries to respect natural divisions and semantic topics. Each chunk includes metadata of its headers, which helps in better retrieval. 
+
+*Here we are taking only markdown based splitter example. But there are other splitters for JSON, HTML, Python, etc.*
 
 ```bash
 from langchain.text_splitter import MarkdownHeaderTextSplitter
@@ -71,8 +95,12 @@ text_splitter = MarkdownHeaderTextSplitter(
 docs = text_splitter.split_text(markdown_text)
 ```
 
-## Semantic chunking
+## Semantic Similarity Based 
+
+### Semantic chunking
 The key idea here is to try the largest meaningful unit first and only goes smaller if needed. Priority order of splitting is paragraph, line, sentence, and word. So it first split the document as paragraph and check if each chunk is less than chunk size. If yes, then it keeps paragraph-level chunks. If not then it do line split and combine lines until reaching ~ chunk size. If the single line itself is bigger than chunk size then it split by sentence and then by word. Chunk overlap ensures context continuity.
+
+`RecursiveCharacterTextSplitter` provides more control over semantic boundaries by splitting text at paragraph, sentence, and token levels.
 
 ```bash
 from langchain.text_splitter import RecursiveCharacterTextSplitter
