@@ -139,3 +139,6 @@ An ensemble retriever is a framework that combines multiple individual search me
 - `Best of Both Worlds:` You do not have to sacrifice exact word matching for conceptual understanding.
 - `Better Grounding:` Prevents hallucinations in Retrieval-Augmented Generation (RAG) by ensuring the LLM gets precise facts alongside broader contextual background.
 - `Tunable:` Developers can assign weights to either method (e.g., 70% vector, 30% keyword) to customize the search to their specific dataset
+
+
+

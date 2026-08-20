@@ -1,4 +1,4 @@
-# Overview
+ # Overview
 
 Vector databases store data as **high-dimensional** vector embeddings, capturing semantic meaning and relationships. They utilize specialized indexing techniques like hashing, quantization, and graph-based methods to enable fast querying and similarity searches.
 
@@ -50,6 +50,23 @@ Think of a vector database as the full-fledged data center. It houses a vector s
 
 ![](https://www.pinecone.io/_next/image/?url=https%3A%2F%2Fcdn.sanity.io%2Fimages%2Fvr8gru94%2Fproduction%2Fff9ba425d0c78d696372e0a43ce57851b4f1d4b7-1307x233.png&w=1920&q=75)
 
+### Documenting
+The `Document` class in `langchain_core.documents` is a core data container used in retrieval-augmented generation (RAG) and document processing workflows. It acts as a standardized wrapper that binds a specific piece of text to its contextual information so the framework can easily parse and process it.
+
+```python
+Document(
+        id=str(uuid4()),
+        page_content=item["text"],
+        metadata={"topic": item["topic"], "doc_number": item["doc_number"]},
+    )
+```
+- `page_content`: A string containing the actual text or content of the document.
+- `metadata`: A dictionary containing supplementary information about the content (e.g., source URL, page number, author, or creation date).
+
+While you will usually generate Document objects automatically using LangChain Document Loaders (like `PyPDFLoader` or `WebBaseLoader`), you can manually instantiate one as follows:
+
+You can manually create a Document by passing `page_content` and optional `metadata dictionaries`, as detailed in the referenced documentation.
+
 ### Indexing
 The vector database indexes vectors using an algorithm such as PQ, IVF, or HNSW. This step maps the vectors to a data structure that will enable faster searching.
 
@@ -80,3 +97,4 @@ Think of it like zooming. You start zoomed out to find the right region, then zo
 ```
 Building is slower than IVF. For 1 million embeddings with 384 dimensions, building an HNSW index takes 10–20 minutes. This is the main downside.
 ```
+

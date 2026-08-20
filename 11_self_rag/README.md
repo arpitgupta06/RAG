@@ -18,3 +18,6 @@ It suggests whether the current query can be answered confidently using its own 
 
 ### Critique Quality Tokens: 
 It indicates the relevance, supportiveness and usefulness of the retrieved information. Some of the Critique Quality Tokens are [ISREL] , [ISSUP] and [ISUSE].
+
+
+Source: https://towardsdev.com/built-with-langgraph-21-self-rag-381ab952da6b

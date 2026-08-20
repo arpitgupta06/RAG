@@ -47,3 +47,6 @@ When the system is uncertain (ambiguous), it combines both internal knowledge (f
 
 ## Generation
 Finally, the generator component uses the input query X and the optimized knowledge k (derived from the correct, incorrect, or ambiguous actions) to produce the final output Y . This output is now informed by the most relevant and accurate information available, significantly enhancing the reliability and accuracy of the AI-generated content.
+
+Sources:
+https://ai.plainenglish.io/built-with-langgraph-20-c-rag-agent-e77ace2b2499
